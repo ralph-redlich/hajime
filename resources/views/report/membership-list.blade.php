@@ -177,6 +177,11 @@
                                 <th
                                     class="px-5 py-3 bg-gray-600 text-left
                                             text-xs font-semibold text-gray-100 uppercase tracking-wider shadow-lg">
+                                    Date of Birth
+                                </th>
+                                <th
+                                    class="px-5 py-3 bg-gray-600 text-left
+                                            text-xs font-semibold text-gray-100 uppercase tracking-wider shadow-lg">
                                     Type
                                 </th>
                                 <th
@@ -207,7 +212,7 @@
                             @isset ($memberships)
                                 @each('report.membership-query-list', $memberships, 'membership', 'report.empty-form')
                             @else
-                                <td colspan="8">
+                                <td colspan="9">
                                     <h4 class="text-xl text-gray-400 my-8 text-center">Please select 2 dates at the
                                         top first. <br/>For the sake of speed this report will display the first 100
                                         results only.

@@ -16,6 +16,11 @@
     </td>
     <td class="px-5 py-4 border-b border-gray-200 text-sm">
         <p class="text-gray-900 whitespace-no-wrap">
+            {{ $membership->member->dob }}
+        </p>
+    </td>
+    <td class="px-5 py-4 border-b border-gray-200 text-sm">
+        <p class="text-gray-900 whitespace-no-wrap">
             {{ $membership->membership_type }}
         </p>
     </td>
