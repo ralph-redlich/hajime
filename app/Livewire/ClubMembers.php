@@ -29,29 +29,22 @@ class ClubMembers extends Component
 
     public function render()
     {
-        if ($this->active) {
-            $query = Member::when($this->searchQuery != '', function ($query) {
-                $query->where('active', $this->active)
-                    ->where('first_name', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('last_name', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('number', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('eircode', 'like', '%' . $this->searchQuery . '%');
-            })->where('active', $this->active)
-                ->where('club_id', $this->club_id)
-                ->orderBy($this->sortby, 'asc')
-                ->paginate(15);
-        } else {
-            $query = Member::when($this->searchQuery != '', function ($query) {
-                $query->where('first_name', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('last_name', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('number', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhere('eircode', 'like', '%' . $this->searchQuery . '%');
-            })->where('club_id', $this->club_id)
-                ->orderBy($this->sortby, 'asc')
-                ->paginate(15);
-        }
+        $search = $this->searchQuery;
 
-        $members = $query;
+        $members = Member::where('club_id', $this->club_id)
+            ->when($this->active, fn ($query) => $query->where('active', $this->active))
+            ->when($search != '', function ($query) use ($search) {
+                // Grouped so the ORs can never escape the club_id scope.
+                $query->where(function ($query) use ($search) {
+                    $query->where('first_name', 'like', '%' . $search . '%')
+                        ->orWhere('last_name', 'like', '%' . $search . '%')
+                        ->orWhere('number', 'like', '%' . $search . '%')
+                        ->orWhere('eircode', 'like', '%' . $search . '%');
+                });
+            })
+            ->orderBy($this->sortby, 'asc')
+            ->paginate(15);
+
         return view('livewire.club-members', compact('members'));
     }
 }
