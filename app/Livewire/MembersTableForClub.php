@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Member;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Filament\Tables;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,13 +15,15 @@ class MembersTableForClub extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public $club_id;
     public $searchQuery = '';
     public $sortby = 'last_name';
 
     public function mount($club_id)
     {
-        $this->club_id = $club_id;
+        // Never trust the passed ID: club users only ever see their own club.
+        $this->club_id = auth()->user()->hasRole('admin') ? $club_id : auth()->user()->club_id;
         $this->searchQuery = '';
     }
 

@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\Club;
 use App\Models\Member;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -11,6 +12,7 @@ class ClubMembers extends Component
 {
     use WithPagination;
 
+    #[Locked]
     public $club_id;
     public $searchQuery = '';
     public $active = 1;
