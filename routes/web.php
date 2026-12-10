@@ -108,13 +108,20 @@ Route::group(['middleware' => ['auth', 'role:admin'], 'prefix' => 'exports'], fu
     Route::get('/grading-list/{request?}', [GradingReportController::class, 'export'])->name('report.grading.export');
 });
 
+// Invitation/activation links are opened by invited users who are not logged in yet.
 Route::group(['prefix' => 'club-access'], function() {
-   Route::get('users', [ClubViewController::class, 'usersView'])->name('club.access.users');
    Route::get('activate-user/{user}', [UserController::class, 'userActivationLink'])->name('user.user-activated-account');
    Route::post('activated', [UserController::class, 'userActivatedAccount'])->name('user.account-activated');
+});
+// User management: admins only.
+Route::group(['prefix' => 'club-access', 'middleware' => ['auth', 'role:admin']], function() {
+   Route::get('users', [ClubViewController::class, 'usersView'])->name('club.access.users');
    Route::post('invite', [UserController::class, 'inviteUser'])->name('user.invite-user');
    Route::post('deactivate', [UserController::class, 'deactivateUser'])->name('user.deactivate-user');
    Route::get('delete/{user}', [UserController::class, 'deleteUser'])->name('user.delete-user');
+});
+// Signed-in club users acting on their own account.
+Route::group(['prefix' => 'club-access', 'middleware' => ['auth']], function() {
    Route::get('email-request/{user}', [UserController::class, 'requestEmailVerification'])->name('user.email-request');
    Route::get('2fa', [EmailTwoFactorController::class, 'index'])->name('email2fa.index');
    Route::post('2fa', [EmailTwoFactorController::class, 'store'])->name('email2fa.post');

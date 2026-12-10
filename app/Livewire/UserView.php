@@ -20,6 +20,8 @@ class UserView extends Component
 
     public function grantAccess(User $user)
     {
+        abort_unless(auth()->user()?->hasRole('admin'), 403);
+
         $user->update([
             'email_request_status' => 'granted'
         ]);
@@ -31,6 +33,8 @@ class UserView extends Component
 
     public function rejectAccess(User $user)
     {
+        abort_unless(auth()->user()?->hasRole('admin'), 403);
+
         $user->update([
             'email_request_status' => 'rejected'
         ]);
@@ -50,11 +54,12 @@ class UserView extends Component
     {
         $users = User::whereHas('club_manager')
             ->when($this->searchQuery != '', function($query) {
-                $query
-                    ->where('name', 'like', '%' . $this->searchQuery . '%')
-                    ->orWhereHas('club_manager', function ($query) {
-                        $query->where('name', 'like', '%' . $this->searchQuery . '%');
-                    });
+                $query->where(function ($query) {
+                    $query->where('name', 'like', '%' . $this->searchQuery . '%')
+                        ->orWhereHas('club_manager', function ($query) {
+                            $query->where('name', 'like', '%' . $this->searchQuery . '%');
+                        });
+                });
             })
             ->when($this->status != '', function($s){
                 $s->where('status', $this->status);

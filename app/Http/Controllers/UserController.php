@@ -76,7 +76,10 @@ class UserController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
             ]);
 
-        $user = User::find($request->input('id'));
+        // Only invited (pending) accounts may be activated this way; otherwise anyone
+        // could reset the password of an existing account by posting its id.
+        $user = User::findOrFail($request->input('id'));
+        abort_unless($user->status === 'pending', 403, 'Account cannot be activated');
 
         $user->update([
            'name' => $request->input('name'),
@@ -147,6 +150,8 @@ class UserController extends Controller
 
     public function requestEmailVerification(User $user)
     {
+        abort_unless(Auth::id() === $user->id, 403);
+
         $user->update([
             'email_request_status' => 'requested',
         ]);
